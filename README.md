@@ -9,6 +9,10 @@
   <img src="assets/badges/license.svg" alt="MIT License" />
 </p>
 
+<p align="center">
+  <a href="https://naafiu28.github.io/Multi_Factor_Authentication_System/"><strong>Live Demo (GitHub Pages) ↗</strong></a>
+</p>
+
 ## Overview
 
 **`Multi_Factor_Authentication_System`** is a **zero-dependency Python 3 security project** implementing an **adaptive, risk-based Multi-Factor Authentication (MFA) engine** — inspired by the risk-screening concept of [AlbabRahman/Multi-Factor-Authentication-System](https://github.com/AlbabRahman/Multi-Factor-Authentication-System) using pure Python standard library cryptography and SQLite persistence.

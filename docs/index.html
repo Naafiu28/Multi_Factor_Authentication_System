@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Risk-Based MFA System — Interactive Demo</title>
+  <style>
+    :root { --bg:#090e1a; --card:#10182b; --card2:#16223a; --accent:#22d3ee; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --text:#e2e8f0; --muted:#94a3b8; --border:#233252; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1080px; margin:0 auto; padding:24px; }
+    .hero { border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--card); margin-bottom:22px; }
+    .hero img { width:100%; display:block; max-height:240px; object-fit:cover; }
+    .hero-bar { padding:18px 22px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    h1 { font-size:21px; color:var(--accent); }
+    .pill { background:rgba(34,211,238,.12); color:var(--accent); border:1px solid rgba(34,211,238,.35); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .btn { background:var(--accent); color:#04151f; border:0; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; text-decoration:none; font-size:13px; }
+    .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:1.1fr 1fr; gap:18px; }
+    @media (max-width:840px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    h2 { font-size:16px; color:var(--accent); margin-bottom:10px; }
+    .chk { display:flex; justify-content:space-between; align-items:center; background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; cursor:pointer; font-size:13px; }
+    .chk input { width:16px; height:16px; accent-color:var(--accent); }
+    .score-box { text-align:center; padding:18px; border-radius:12px; background:#0b1324; border:1px solid var(--border); margin-bottom:14px; }
+    .score-num { font-size:46px; font-weight:800; line-height:1; }
+    .badge { display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .low { background:rgba(34,197,94,.16); color:#86efac; }
+    .med { background:rgba(245,158,11,.18); color:#fcd34d; }
+    .high { background:rgba(239,68,68,.18); color:#fca5a5; }
+    .totp { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:28px; letter-spacing:6px; font-weight:800; color:var(--accent); text-align:center; background:#070c17; padding:12px; border-radius:10px; border:1px solid var(--border); margin:10px 0; }
+    .bar { height:6px; background:#1c2944; border-radius:999px; overflow:hidden; margin-bottom:10px; }
+    .bar > div { height:100%; background:var(--accent); transition:width .4s linear; }
+    input[type=text] { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--border); background:#081020; color:var(--text); font-size:14px; margin-top:6px; }
+    .msg { margin-top:10px; font-size:13px; padding:9px 11px; border-radius:8px; display:none; }
+    .msg.ok { display:block; background:rgba(34,197,94,.14); color:#86efac; border:1px solid rgba(34,197,94,.35); }
+    .msg.bad { display:block; background:rgba(239,68,68,.14); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
+    footer { text-align:center; font-size:12px; color:var(--muted); margin-top:24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="assets/hero-banner.png" alt="Risk-Based Multi-Factor Authentication System" />
+      <div class="hero-bar">
+        <div>
+          <h1>Risk-Based Multi-Factor Authentication System</h1>
+          <div style="font-size:13px;color:var(--muted)">Zero-dependency Python 3 MFA engine — PBKDF2-HMAC-SHA256, RFC 6238 TOTP &amp; Adaptive Risk Scoring</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="pill">Live Demo (GitHub Pages)</span>
+          <a class="btn ghost" href="https://github.com/Naafiu28/Multi_Factor_Authentication_System">View Source on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>1. Toggle Login Risk Signals</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Uses the exact weights from the Python risk engine:</p>
+        <label class="chk"><span>Unrecognized device fingerprint <strong>(+35)</strong></span><input type="checkbox" id="sDevice" onchange="evalRisk()" /></label>
+        <label class="chk"><span>Unfamiliar IP / network <strong>(+25)</strong></span><input type="checkbox" id="sIp" onchange="evalRisk()" /></label>
+        <label class="chk"><span>Recent failed attempts — 1–2 <strong>(+15)</strong></span><input type="checkbox" id="sFail1" onchange="if(this.checked)document.getElementById('sFail2').checked=false;evalRisk()" /></label>
+        <label class="chk"><span>Repeated failed attempts — 3+ <strong>(+40)</strong></span><input type="checkbox" id="sFail2" onchange="if(this.checked)document.getElementById('sFail1').checked=false;evalRisk()" /></label>
+        <label class="chk"><span>Unusual login hour <strong>(+15)</strong></span><input type="checkbox" id="sHour" onchange="evalRisk()" /></label>
+
+        <h2 style="margin-top:16px">2. Policy Thresholds</h2>
+        <ul style="font-size:13px;color:var(--muted);padding-left:18px">
+          <li><strong>LOW (&lt; 25):</strong> Direct password login allowed</li>
+          <li><strong>MEDIUM (25–59):</strong> Require RFC 6238 TOTP code</li>
+          <li><strong>HIGH (&ge; 60):</strong> Require TOTP or single-use backup code</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Live Risk Assessment &amp; TOTP Challenge</h2>
+        <div class="score-box">
+          <div style="font-size:12px;color:var(--muted)">Computed Risk Score</div>
+          <div class="score-num" id="scoreNum">0</div>
+          <div id="riskBadge" class="badge low">LOW — Direct Login</div>
+          <div id="riskAction" style="font-size:12.5px;color:var(--muted);margin-top:6px">Password verified. No step-up MFA required.</div>
+        </div>
+
+        <div id="mfaBox" style="display:none">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+            <span>Simulated Authenticator Code (30s window)</span>
+            <span id="timerTxt">30s</span>
+          </div>
+          <div class="totp" id="totpCode">000000</div>
+          <div class="bar"><div id="timerBar" style="width:100%"></div></div>
+          <div style="font-size:12px;color:var(--muted)">Backup recovery code (single-use): <code>RC-9F4K-2M8Q</code></div>
+          <input type="text" id="otpInput" placeholder="Enter 6-digit TOTP or backup code" />
+          <button class="btn" style="width:100%;margin-top:8px" onclick="verifyOtp()">Verify Step-Up Factor</button>
+          <div id="otpMsg" class="msg"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>Zero-Dep Python Security Demo • MIT License • Naafiu28</footer>
+  </div>
+
+  <script>
+    let currentCode = "", backupUsed = false;
+    function genCode() {
+      const step = Math.floor(Date.now() / 30000);
+      currentCode = String(((step * 2654435761) >>> 0) % 1000000).padStart(6, "0");
+      document.getElementById("totpCode").textContent = currentCode;
+    }
+    function tick() {
+      const rem = 30 - (Math.floor(Date.now() / 1000) % 30);
+      if (rem === 30) genCode();
+      document.getElementById("timerTxt").textContent = rem + "s";
+      document.getElementById("timerBar").style.width = ((rem / 30) * 100) + "%";
+    }
+    window.evalRisk = () => {
+      let score = 0;
+      if (sDevice.checked) score += 35;
+      if (sIp.checked) score += 25;
+      if (sFail1.checked) score += 15;
+      if (sFail2.checked) score += 40;
+      if (sHour.checked) score += 15;
+      scoreNum.textContent = score;
+      if (score < 25) {
+        riskBadge.className = "badge low"; riskBadge.textContent = "LOW — Direct Login";
+        riskAction.textContent = "Password verified. Session issued without step-up challenge.";
+        mfaBox.style.display = "none";
+      } else if (score < 60) {
+        riskBadge.className = "badge med"; riskBadge.textContent = "MEDIUM — TOTP Required";
+        riskAction.textContent = "Elevated risk detected. Verify 6-digit RFC 6238 TOTP code.";
+        mfaBox.style.display = "block";
+      } else {
+        riskBadge.className = "badge high"; riskBadge.textContent = "HIGH — Strict MFA Challenge";
+        riskAction.textContent = "High risk detected. Enter TOTP or single-use backup recovery code.";
+        mfaBox.style.display = "block";
+      }
+      otpMsg.className = "msg";
+    };
+    window.verifyOtp = () => {
+      const v = otpInput.value.trim().toUpperCase();
+      if (v === currentCode) {
+        otpMsg.className = "msg ok";
+        otpMsg.textContent = "TOTP verified! Adaptive session issued & logged to audit trail.";
+      } else if (v === "RC-9F4K-2M8Q") {
+        if (backupUsed) {
+          otpMsg.className = "msg bad";
+          otpMsg.textContent = "Backup code rejected: already invalidated after first use.";
+        } else {
+          backupUsed = true;
+          otpMsg.className = "msg ok";
+          otpMsg.textContent = "Backup recovery code accepted and immediately invalidated!";
+        }
+      } else {
+        otpMsg.className = "msg bad";
+        otpMsg.textContent = "Invalid factor code. After 5 consecutive failures account locks automatically.";
+      }
+    };
+    genCode(); tick(); setInterval(tick, 1000); evalRisk();
+  </script>
+</body>
+</html>
