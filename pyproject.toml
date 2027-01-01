@@ -1,0 +1,17 @@
+[project]
+name = "second-key"
+version = "2.0.0"
+description = "Multi-factor authentication that asks for more when a sign-in looks odd"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+
+[tool.ruff]
+line-length = 180
+target-version = "py311"
+lint.select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM"]
+lint.per-file-ignores = { "tests/*" = ["S", "B"] }

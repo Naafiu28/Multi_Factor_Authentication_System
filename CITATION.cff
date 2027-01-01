@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "Second Key: risk-based multi-factor authentication"
+version: 2.0.0
+date-released: 2027-01-01
+authors:
+  - alias: Naafiu28
+license: MIT
+repository-code: "https://github.com/Naafiu28/Multi_Factor_Authentication_System"
+url: "https://naafiu28.github.io/Multi_Factor_Authentication_System/"
+keywords: [mfa, totp, webauthn, passkeys, risk-based-authentication, python, security]
