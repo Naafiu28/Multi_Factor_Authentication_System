@@ -1,2 +1,0 @@
-# Runtime uses Python 3.10+ standard library only (hmac, hashlib, base64, sqlite3, http.server).
-pytest>=8.0.0
