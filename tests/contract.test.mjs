@@ -2,7 +2,7 @@
 // sends the same requests to both. Every answer has to be the same.
 //
 //   API_URL=http://127.0.0.1:8000 node --test tests/contract.test.mjs
-import { test, describe } from 'node:test';
+import { test, before, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import { createEngine } from '../web/js/engine.js';
@@ -112,6 +112,12 @@ const PASSWORD = 'correct horse battery';
 const name = `nafi${Date.now() % 100000}`;
 
 describe(url ? 'the page and the Python server agree on' : 'the page promises', { concurrency: false }, () => {
+  // Codes change every 30 seconds. Don't let that happen halfway through.
+  before(async () => {
+    const left = 30_000 - (Date.now() % 30_000);
+    if (left < 20_000) await new Promise((done) => setTimeout(done, left + 100));
+  });
+
   test('bad sign-ups', async () => {
     await both('sign-up', () => ({ username: 'ab', password: PASSWORD }), 'A user name has 3 to 30 letters, digits, dots or dashes');
     await both('sign-up', () => ({ username: name, password: 'short' }), 'The password needs at least 8 characters');
